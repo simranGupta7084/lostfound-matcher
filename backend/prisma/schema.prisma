@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+enum ItemStatus {
+  OPEN
+  RESOLVED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  items     Item[]
+}
+
+model Item {
+  id          Int        @id @default(autoincrement())
+  type        ItemType
+  title       String
+  description String
+  category    String
+  status      ItemStatus @default(OPEN)
+  createdAt   DateTime   @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  matchesAsA Match[] @relation("ItemA")
+  matchesAsB Match[] @relation("ItemB")
+}
+
+model Match {
+  id        Int      @id @default(autoincrement())
+  itemAId   Int
+  itemBId   Int
+  score     Float
+  confirmed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  itemA Item @relation("ItemA", fields: [itemAId], references: [id])
+  itemB Item @relation("ItemB", fields: [itemBId], references: [id])
+
+  @@unique([itemAId, itemBId])
+}
