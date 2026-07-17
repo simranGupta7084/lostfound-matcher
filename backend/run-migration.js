@@ -12,6 +12,13 @@ async function main() {
   const sql = fs.readFileSync(path.join(__dirname, "sql", "schema.sql"), "utf8");
   await pool.query(sql);
   console.log("Migration applied successfully.");
+
+  await pool.query(
+    `INSERT INTO users (name, email) VALUES ('Simran', 'simran@example.com')
+     ON CONFLICT (email) DO NOTHING`
+  );
+  console.log("Default user ensured.");
+
   await pool.end();
 }
 
